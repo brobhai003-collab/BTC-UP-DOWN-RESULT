@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BTC TWAP SIGNAL — Desktop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0A0B',
+        'on-surface': '#F5F5F7',
+        'on-surface-variant': '#A1A1AA',
+        'surface-container-low': '#101012',
+        'surface-container': '#141416',
+        'surface-container-high': '#1B1B1E',
+        'outline': '#6E717A',
+        'outline-variant': '#26262B',
+        'primary': '#00FF88',
+        'on-primary': '#05140C',
+        'primary-container': '#0A2417',
+        'on-primary-container': '#00FF88',
+        'secondary': '#00D4FF',
+        'on-secondary': '#051318',
+        'secondary-container': '#08222B',
+        'on-secondary-container': '#00D4FF',
+        'error': '#FF3B3B',
+        'on-error': '#0A0A0B',
+        'error-container': '#291012',
+        'on-error-container': '#FF6B6B',
+        'neutral-container': '#1C1C20',
+        'on-neutral-container': '#A1A1AA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.75px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'signal-trigger': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'signal-trigger': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'signal-trigger': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Header (sticky, solid surface, zero blur) -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1120px] mx-auto px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tracking-tight uppercase">BTC TWAP SIGNAL</span>
+        </div>
+
+        <button id="connection-toggle" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change ease-state-change" aria-label="Toggle connection status">
+          <span id="connection-dot" data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" class="inline-block w-2.5 h-2.5 rounded-full bg-primary"></span>
+          <span id="connection-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Connected</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1120px] mx-auto px-gutter-xl py-section flex flex-col justify-between gap-section">
+
+      <!-- 2. Center Hero Section (Pre-Start State) -->
+      <section id="hero-view" hidden class="flex-1 flex flex-col items-center justify-center text-center py-section">
+        <div class="max-w-xl flex flex-col items-center gap-gutter-xl bg-surface-container border border-outline-variant rounded-md p-section">
+          <div class="flex flex-col items-center gap-gutter-md">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-md" class="font-headline text-display-md text-on-surface text-balance">BTCUSDT 5-Min TWAP Signals</h1>
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Real-time window monitoring • Instant UP / DOWN alerts</p>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-md w-full">
+            <!-- COMPONENT: button-primary -->
+            <button id="start-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-xl py-gutter-lg rounded hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg uppercase tracking-wider">START MONITORING</span>
+            </button>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Click Start to begin live tracking</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Active Dashboard -->
+      <div id="dashboard-view" class="flex flex-col gap-gutter-xl">
+
+        <!-- Top Row: Current Window + Target TWAP -->
+        <section class="grid grid-cols-2 gap-gutter-xl items-stretch">
+
+          <!-- Current Window Card -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface uppercase tracking-wider">CURRENT WINDOW</h2>
+              <span id="window-range" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">03:25 PM – 03:30 PM IST</span>
+            </header>
+
+            <div class="flex items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Time Remaining</span>
+                <p id="countdown-timer" data-design-text-token="display-lg" class="font-label text-display-lg text-on-surface tabular-nums">02:14</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">5m Interval</span>
+            </div>
+          </article>
+
+          <!-- Target TWAP Card -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface-variant uppercase tracking-wider">TARGET TWAP</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Window Start</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Benchmark Price</span>
+              <p id="target-twap" data-design-text-token="display-lg" class="font-label text-display-lg text-secondary tabular-nums">$98,420.50</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Final Result Card (shown when window ends) -->
+        <section id="final-result-card" hidden data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg transition-opacity duration-signal-trigger ease-signal-trigger">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-wider">FINAL RESULT</h2>
+              <span id="final-result-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-sm">
+                <span id="final-result-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                <span id="final-result-dir" data-design-text-token="label-lg" class="font-headline text-label-lg uppercase tracking-wider">UP</span>
+              </span>
+            </div>
+            <span id="next-window-countdown" data-design-text-token="label-md" class="font-label text-label-md text-secondary tabular-nums">Next window in 5s</span>
+          </header>
+
+          <div class="grid grid-cols-3 gap-gutter-xl pt-gutter-md border-t border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Start TWAP</span>
+              <span id="final-start-twap" data-design-text-token="headline-md" class="font-label text-headline-md text-secondary tabular-nums">$98,420.50</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">End TWAP</span>
+              <span id="final-end-twap" data-design-text-token="headline-md" class="font-label text-headline-md text-on-surface tabular-nums">$98,512.80</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Net Difference</span>
+              <span id="final-diff" data-design-text-token="headline-md" class="font-label text-headline-md text-primary tabular-nums">+$92.30</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Data Row: Live Price + Live TWAP -->
+        <section class="grid grid-cols-2 gap-gutter-xl items-stretch">
+
+          <!-- Live Price Card -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface-variant uppercase tracking-wider">LIVE PRICE</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary uppercase">BTCUSDT</span>
+            </header>
+
+            <div class="flex items-center justify-between gap-gutter-lg">
+              <p id="live-price" data-design-text-token="headline-lg" class="font-label text-headline-lg text-on-surface tabular-nums transition-opacity duration-signal-trigger ease-signal-trigger">$98,512.80</p>
+              <span id="live-price-diff" data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">+$92.30 (+0.09%)</span>
+            </div>
+          </article>
+
+          <!-- Live TWAP Card -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface-variant uppercase tracking-wider">LIVE TWAP</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Current 60s TWAP</span>
+            </header>
+
+            <div class="flex items-center justify-between gap-gutter-lg">
+              <p id="live-twap" data-design-text-token="headline-lg" class="font-label text-headline-lg text-secondary tabular-nums transition-opacity duration-signal-trigger ease-signal-trigger">$98,488.15</p>
+              <span id="live-twap-diff" data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">+$67.65</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Signal Section: Signal 1 & Signal 2 -->
+        <section class="grid grid-cols-2 gap-gutter-xl items-stretch">
+
+          <!-- SIGNAL 1 (2m 30s left) -->
+          <article id="signal-1-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface uppercase tracking-wider">SIGNAL 1</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">(2m 30s left)</span>
+              </div>
+              <span id="signal-1-status" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Triggered</span>
+              </span>
+            </header>
+
+            <div class="flex items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Direction</span>
+                <!-- COMPONENT: badge-success -->
+                <span id="signal-1-dir-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-lg py-gutter-sm rounded-sm w-fit">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_upward</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-wider">UP</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-xl text-right">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Trigger Price</span>
+                  <span id="signal-1-price" data-design-text-token="title-lg" class="font-label text-title-lg text-on-surface tabular-nums">$98,495.20</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Difference</span>
+                  <span id="signal-1-diff" data-design-text-token="title-lg" class="font-label text-title-lg text-primary tabular-nums">+$74.70</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SIGNAL 2 (2m 00s left) -->
+          <article id="signal-2-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface uppercase tracking-wider">SIGNAL 2</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">(2m 00s left)</span>
+              </div>
+              <span id="signal-2-status" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center bg-neutral-container text-on-neutral-container border border-outline-variant px-gutter-md py-gutter-xs rounded-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Waiting</span>
+              </span>
+            </header>
+
+            <div class="flex items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Direction</span>
+                <span id="signal-2-dir-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-neutral-container text-on-neutral-container px-gutter-lg py-gutter-sm rounded-sm w-fit">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-wider">--</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-xl text-right">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Trigger Price</span>
+                  <span id="signal-2-price" data-design-text-token="title-lg" class="font-label text-title-lg text-on-surface-variant tabular-nums">--</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Difference</span>
+                  <span id="signal-2-diff" data-design-text-token="title-lg" class="font-label text-title-lg text-on-surface-variant tabular-nums">--</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </div>
+
+      <!-- 4. Bottom Status Bar -->
+      <footer id="bottom-status-bar" class="bg-surface-container border border-outline-variant rounded-md px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Last Update:</span>
+            <span id="last-update" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">03:27:46 PM IST</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">API:</span>
+            <span id="api-status" data-design-text-token="label-md" class="font-label text-label-md text-secondary">Binance Spot WS • 14ms</span>
+          </div>
+        </div>
+
+        <!-- COMPONENT: button-destructive -->
+        <button id="stop-btn" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container text-error border border-error px-gutter-lg py-gutter-sm rounded hover:bg-error-container hover:text-on-error-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-error transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Stop</span>
+        </button>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var heroView = document.getElementById('hero-view');
+      var dashboardView = document.getElementById('dashboard-view');
+      var bottomBar = document.getElementById('bottom-status-bar');
+      var startBtn = document.getElementById('start-btn');
+      var stopBtn = document.getElementById('stop-btn');
+      var connToggle = document.getElementById('connection-toggle');
+      var connDot = document.getElementById('connection-dot');
+      var connLabel = document.getElementById('connection-label');
+
+      var countdownEl = document.getElementById('countdown-timer');
+      var livePriceEl = document.getElementById('live-price');
+      var livePriceDiffEl = document.getElementById('live-price-diff');
+      var liveTwapEl = document.getElementById('live-twap');
+      var liveTwapDiffEl = document.getElementById('live-twap-diff');
+      var lastUpdateEl = document.getElementById('last-update');
+
+      var sig2Status = document.getElementById('signal-2-status');
+      var sig2Badge = document.getElementById('signal-2-dir-badge');
+      var sig2Price = document.getElementById('signal-2-price');
+      var sig2Diff = document.getElementById('signal-2-diff');
+
+      var finalCard = document.getElementById('final-result-card');
+      var nextWinCountdown = document.getElementById('next-window-countdown');
+
+      var isMonitoring = true;
+      var isConnected = true;
+      var secondsLeft = 134; // 02:14
+      var targetTwap = 98420.50;
+      var livePrice = 98512.80;
+      var liveTwap = 98488.15;
+      var sig2Triggered = false;
+      var timerId = null;
+
+      function formatUSD(val) {
+        return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatDiff(val) {
+        var sign = val >= 0 ? '+' : '-';
+        return sign + '$' + Math.abs(val).toFixed(2);
+      }
+
+      function formatMMSS(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function tick() {
+        if (!isMonitoring) return;
+
+        if (secondsLeft > 0) {
+          secondsLeft -= 1;
+          countdownEl.textContent = formatMMSS(secondsLeft);
+
+          // Subtle realistic price tick
+          var delta = (Math.random() - 0.48) * 14;
+          livePrice = Math.max(97000, livePrice + delta);
+          liveTwap = liveTwap * 0.9 + livePrice * 0.1;
+
+          var pDiff = livePrice - targetTwap;
+          var pPct = (pDiff / targetTwap) * 100;
+          livePriceEl.textContent = formatUSD(livePrice);
+          livePriceDiffEl.textContent = formatDiff(pDiff) + ' (' + (pPct >= 0 ? '+' : '') + pPct.toFixed(2) + '%)';
+          livePriceDiffEl.className = 'font-label text-label-lg tabular-nums ' + (pDiff >= 0 ? 'text-primary' : 'text-error');
+
+          var tDiff = liveTwap - targetTwap;
+          liveTwapEl.textContent = formatUSD(liveTwap);
+          liveTwapDiffEl.textContent = formatDiff(tDiff);
+          liveTwapDiffEl.className = 'font-label text-label-lg tabular-nums ' + (tDiff >= 0 ? 'text-primary' : 'text-error');
+
+          var now = new Date();
+          lastUpdateEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).toUpperCase() + ' IST';
+
+          // Trigger Signal 2 at 2m 00s (120s)
+          if (secondsLeft <= 120 && !sig2Triggered) {
+            sig2Triggered = true;
+            var isUp = livePrice >= targetTwap;
+            sig2Status.className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-sm ' + (isUp ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container');
+            sig2Status.innerHTML = '<span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Triggered</span>';
+
+            sig2Badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-sm w-fit ' + (isUp ? 'bg-primary text-on-primary' : 'bg-error text-on-error');
+            sig2Badge.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">' + (isUp ? 'arrow_upward' : 'arrow_downward') + '</span><span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-wider">' + (isUp ? 'UP' : 'DOWN') + '</span>';
+
+            sig2Price.textContent = formatUSD(livePrice);
+            sig2Price.className = 'font-label text-title-lg text-on-surface tabular-nums';
+            sig2Diff.textContent = formatDiff(pDiff);
+            sig2Diff.className = 'font-label text-title-lg tabular-nums ' + (isUp ? 'text-primary' : 'text-error');
+          }
+
+          if (secondsLeft === 0) {
+            finalCard.hidden = false;
+            var resetSec = 5;
+            nextWinCountdown.textContent = 'Next window in ' + resetSec + 's';
+            var resetInterval = setInterval(function () {
+              resetSec -= 1;
+              if (resetSec <= 0) {
+                clearInterval(resetInterval);
+                finalCard.hidden = true;
+                secondsLeft = 300;
+                sig2Triggered = false;
+              } else {
+                nextWinCountdown.textContent = 'Next window in ' + resetSec + 's';
+              }
+            }, 1000);
+          }
+        }
+      }
+
+      startBtn.addEventListener('click', function () {
+        isMonitoring = true;
+        heroView.hidden = true;
+        dashboardView.hidden = false;
+        bottomBar.hidden = false;
+      });
+
+      stopBtn.addEventListener('click', function () {
+        isMonitoring = false;
+        dashboardView.hidden = true;
+        bottomBar.hidden = true;
+        heroView.hidden = false;
+      });
+
+      connToggle.addEventListener('click', function () {
+        isConnected = !isConnected;
+        connDot.className = 'inline-block w-2.5 h-2.5 rounded-full ' + (isConnected ? 'bg-primary' : 'bg-error');
+        connLabel.textContent = isConnected ? 'Connected' : 'Disconnected';
+      });
+
+      timerId = setInterval(tick, 1000);
+    })();
+  </script>
+
+
+</body></html>

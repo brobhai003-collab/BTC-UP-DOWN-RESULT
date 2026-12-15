@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BTC TWAP Signal — BTCUSDT 5-Min &amp; 15-Min Monitor</title>
+    <meta
+      name="description"
+      content="Real-time BTCUSDT 5-minute and 15-minute directional monitoring and automated signal terminal."
+    />
+    <meta property="og:title" content="BTC TWAP Signal — BTCUSDT 5-Min &amp; 15-Min Monitor" />
+    <meta
+      property="og:description"
+      content="Real-time BTCUSDT 5-minute and 15-minute directional monitoring and automated signal terminal."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-surface: #0A0A0B;
+        --bg-surface-low: #101012;
+        --bg-card: #141416;
+        --bg-card-elevated: #1B1B1E;
+        --border-subtle: #26262B;
+        --border-strong: #6E717A;
+
+        --text-primary: #F5F5F7;
+        --text-secondary: #A1A1AA;
+
+        --color-up: #00FF88;
+        --color-on-up: #05140C;
+        --color-up-container: #0A2417;
+
+        --color-down: #FF3B3B;
+        --color-on-down: #0A0A0B;
+        --color-down-container: #291012;
+        --color-on-down-container: #FF6B6B;
+
+        --color-cyan: #00D4FF;
+        --color-cyan-container: #08222B;
+
+        --color-neutral-container: #1C1C20;
+
+        --font-display: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-full: 9999px;
+
+        --transition-fast: 120ms ease-out;
+        --transition-signal: 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      html,
+      body {
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 20px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top Sticky Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 24px;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+        text-decoration: none;
+      }
+
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .header-nav-link {
+        font-family: var(--font-body);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color var(--transition-fast);
+      }
+
+      .header-nav-link:hover {
+        color: var(--text-primary);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .btn-header-enter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: var(--radius-md);
+        background-color: var(--color-up);
+        color: var(--color-on-up);
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast);
+      }
+
+      .btn-header-enter:hover {
+        background-color: #00E67A;
+      }
+
+      .btn-header-enter:focus-visible {
+        outline: 2px solid var(--color-cyan);
+        outline-offset: 2px;
+      }
+
+      .btn-header-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .btn-header-back:hover {
+        background-color: var(--bg-card-elevated);
+        color: var(--text-primary);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: 0.5px;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .status-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: var(--radius-full);
+        background-color: var(--border-strong);
+        transition: background-color var(--transition-fast);
+        flex-shrink: 0;
+      }
+
+      .status-dot.is-connected {
+        background-color: var(--color-up);
+      }
+
+      .status-dot.is-connecting {
+        background-color: var(--color-cyan);
+      }
+
+      .status-dot.is-error {
+        background-color: var(--color-down);
+      }
+
+      .status-dot.is-idle {
+        background-color: var(--border-strong);
+      }
+
+      .main-content {
+        flex: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .main-content.is-dual {
+        max-width: 1400px;
+      }
+
+      /* Stage 1: Landing Overview */
+      .landing-page {
+        display: flex;
+        flex-direction: column;
+        gap: 44px;
+      }
+
+      .landing-hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .landing-hero-copy {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .landing-kicker {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: 0.5px;
+        color: var(--color-cyan);
+      }
+
+      .landing-h1 {
+        font-family: var(--font-display);
+        font-size: clamp(32px, 3.6vw, 48px);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -1px;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .landing-lead {
+        font-family: var(--font-body);
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 24px;
+        color: var(--text-secondary);
+        max-width: 56ch;
+      }
+
+      .landing-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .btn-enter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 14px 28px;
+        border: none;
+        border-radius: var(--radius-md);
+        background-color: var(--color-up);
+        color: var(--color-on-up);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast);
+      }
+
+      .btn-enter:hover {
+        background-color: #00E67A;
+      }
+
+      .btn-enter:focus-visible {
+        outline: 2px solid var(--color-cyan);
+        outline-offset: 2px;
+      }
+
+      .btn-secondary-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 18px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-card-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast);
+      }
+
+      .btn-secondary-link:hover {
+        background-color: var(--color-neutral-container);
+      }
+
+      .landing-meta-note {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--text-secondary);
+      }
+
+      .cycle-panel {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .cycle-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cycle-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .cycle-item:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .cycle-item:last-child {
+        padding-bottom: 0;
+      }
+
+      .cycle-tag {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-cyan);
+        white-space: nowrap;
+        min-width: 92px;
+      }
+
+      .cycle-tag--up {
+        color: var(--color-up);
+      }
+
+      .cycle-desc {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+      }
+
+      .cycle-title {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .cycle-sub {
+        font-family: var(--font-body);
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--text-secondary);
+      }
+
+      .landing-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 30px;
+        letter-spacing: -0.35px;
+        color: var(--text-primary);
+      }
+
+      .section-subtitle {
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--text-secondary);
+        max-width: 72ch;
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .step-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-cyan);
+      }
+
+      .step-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 24px;
+        color: var(--text-primary);
+      }
+
+      .step-body {
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 21px;
+        color: var(--text-secondary);
+      }
+
+      .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .trust-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .trust-label {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-up);
+      }
+
+      .landing-cta-banner {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .landing-cta-text {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .landing-footer {
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .mode-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .mode-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .mode-card--15m {
+        border-color: #164E63;
+      }
+
+      .mode-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .mode-card-tag {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-up);
+        letter-spacing: 0.5px;
+      }
+
+      .mode-card-tag--cyan {
+        color: var(--color-cyan);
+      }
+
+      .mode-card-points {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .mode-card-points li {
+        font-family: var(--font-body);
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--text-secondary);
+      }
+
+      .btn-enter--cyan {
+        background-color: var(--color-cyan);
+        color: #04131A;
+      }
+
+      .btn-enter--cyan:hover {
+        background-color: #29DDFF;
+      }
+
+      .dual-launch-bar {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .dashboard-topbar {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .mode-subtitle {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        color: var(--text-primary);
+        text-transform: uppercase;
+      }
+
+      .mode-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 4px;
+      }
+
+      .mode-tab {
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .mode-tab:hover {
+        color: var(--text-primary);
+      }
+
+      .mode-tab.is-active {
+        background-color: var(--color-up-container);
+        border-color: var(--color-up);
+        color: var(--color-up);
+      }
+
+      .mode-tab:focus-visible {
+        outline: 2px solid var(--color-cyan);
+        outline-offset: 2px;
+      }
+
+      .engines-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .engines-container.is-dual {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .engine-panel {
+        background-color: var(--bg-surface-low);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .engine-panel--15m {
+        border-color: #164E63;
+      }
+
+      .engine-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-wrap: wrap;
+      }
+
+      .engine-panel-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .engine-panel-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      .engine-panel-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn-toggle-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        min-width: 84px;
+        padding: 6px 14px;
+        border-radius: var(--radius-md);
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .engines-container.is-dual .card {
+        padding: 18px;
+        gap: 12px;
+      }
+
+      .engines-container.is-dual .grid-two-col {
+        gap: 16px;
+      }
+
+      .engines-container.is-dual .display-lg {
+        font-size: clamp(26px, 2.5vw, 40px);
+        line-height: 1.15;
+        letter-spacing: -1px;
+      }
+
+      .engines-container.is-dual .headline-lg {
+        font-size: clamp(20px, 1.8vw, 26px);
+        line-height: 1.25;
+      }
+
+      .engines-container.is-dual .delta-lg {
+        font-size: 12px;
+      }
+
+      .engines-container.is-dual .signal-metrics {
+        gap: 12px;
+      }
+
+      .engines-container.is-dual .signal-metric-val {
+        font-size: 15px;
+      }
+
+      .engines-container.is-dual .dir-badge {
+        padding: 6px 12px;
+        font-size: 16px;
+        line-height: 22px;
+      }
+
+      @media (max-width: 1080px) {
+        .engines-container.is-dual {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .grid-two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .card {
+        height: 100%;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-title {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      .card-title--muted {
+        color: var(--text-secondary);
+      }
+
+      .card-title--lg {
+        font-size: 18px;
+        line-height: 24px;
+        letter-spacing: 0.5px;
+      }
+
+      .label-mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+      }
+
+      .label-mono--upper {
+        text-transform: uppercase;
+      }
+
+      .label-mono--cyan {
+        color: var(--color-cyan);
+      }
+
+      .display-lg {
+        font-family: var(--font-mono);
+        font-size: 56px;
+        font-weight: 700;
+        line-height: 64px;
+        letter-spacing: -1.5px;
+        color: var(--text-primary);
+      }
+
+      .display-lg--cyan {
+        color: var(--color-cyan);
+      }
+
+      .headline-lg {
+        font-family: var(--font-mono);
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 40px;
+        letter-spacing: -0.5px;
+        color: var(--text-primary);
+        transition: opacity var(--transition-signal);
+      }
+
+      .headline-lg--cyan {
+        color: var(--color-cyan);
+      }
+
+      .headline-md {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 28px;
+        letter-spacing: -0.25px;
+      }
+
+      .delta-lg {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0.5px;
+      }
+
+      .card-body-split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .stat-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .text-up {
+        color: var(--color-up);
+      }
+
+      .text-down {
+        color: var(--color-down);
+      }
+
+      .text-cyan {
+        color: var(--color-cyan);
+      }
+
+      .text-muted {
+        color: var(--text-secondary);
+      }
+
+      .text-white {
+        color: var(--text-primary);
+      }
+
+      /* Alert & Session Banners */
+      .error-banner {
+        background-color: var(--color-down-container);
+        border: 1px solid var(--color-down);
+        border-radius: var(--radius-lg);
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .error-banner-text {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--color-on-down-container);
+      }
+
+      .notice-banner {
+        background-color: var(--color-cyan-container);
+        border: 1px solid var(--color-cyan);
+        border-radius: var(--radius-lg);
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .notice-banner-text {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--color-cyan);
+      }
+
+      .final-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        transition: opacity var(--transition-signal);
+      }
+
+      .final-card.is-up {
+        border-color: var(--color-up);
+      }
+
+      .final-card.is-down {
+        border-color: var(--color-down);
+      }
+
+      .final-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .final-header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .final-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 28px;
+        letter-spacing: 0.25px;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      .final-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .btn-dismiss {
+        background-color: var(--bg-card-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .btn-dismiss:hover {
+        background-color: var(--color-neutral-container);
+        color: var(--text-primary);
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .status-badge--waiting {
+        background-color: var(--color-neutral-container);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .status-badge--up {
+        background-color: var(--color-up-container);
+        color: var(--color-up);
+        border: 1px solid transparent;
+      }
+
+      .status-badge--down {
+        background-color: var(--color-down-container);
+        color: var(--color-on-down-container);
+        border: 1px solid transparent;
+      }
+
+      .dir-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 28px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        width: fit-content;
+        transition: background-color var(--transition-signal), color var(--transition-signal);
+      }
+
+      .dir-badge--sm {
+        padding: 4px 12px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      .dir-badge--waiting {
+        background-color: var(--color-neutral-container);
+        color: var(--text-secondary);
+      }
+
+      .dir-badge--up {
+        background-color: var(--color-up);
+        color: var(--color-on-up);
+      }
+
+      .dir-badge--down {
+        background-color: var(--color-down);
+        color: var(--color-on-down);
+      }
+
+      .dir-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .dir-badge--sm .dir-icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      .signal-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        text-align: right;
+      }
+
+      .signal-metric-val {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 24px;
+      }
+
+      /* Bottom Control Bar (Start / Stop Toggle) */
+      .bottom-bar {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .bottom-meta {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .meta-pair {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 120px;
+        padding: 10px 24px;
+        border-radius: var(--radius-md);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 20px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        white-space: nowrap;
+      }
+
+      .btn-toggle--start {
+        background-color: var(--color-up);
+        color: var(--color-on-up);
+        border: 1px solid var(--color-up);
+      }
+
+      .btn-toggle--start:hover {
+        background-color: #00E67A;
+        border-color: #00E67A;
+      }
+
+      .btn-toggle--start:focus-visible {
+        outline: 2px solid var(--color-cyan);
+        outline-offset: 2px;
+      }
+
+      .btn-toggle--stop {
+        background-color: var(--bg-card);
+        color: var(--color-down);
+        border: 1px solid var(--color-down);
+      }
+
+      .btn-toggle--stop:hover {
+        background-color: var(--color-down-container);
+        color: var(--color-on-down-container);
+      }
+
+      .btn-toggle--stop:focus-visible {
+        outline: 2px solid var(--color-down);
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 767px) {
+        .header-inner {
+          padding: 12px 16px;
+          gap: 12px;
+        }
+
+        .brand-title {
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        .header-nav {
+          display: none;
+        }
+
+        .btn-header-enter {
+          min-height: 36px;
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+
+        .btn-header-back {
+          display: none;
+        }
+
+        .status-pill {
+          min-height: 36px;
+          padding: 4px 12px;
+        }
+
+        .main-content {
+          padding: 16px;
+          gap: 20px;
+        }
+
+        .landing-page {
+          gap: 28px;
+        }
+
+        .landing-hero,
+        .mode-cards-grid,
+        .steps-grid,
+        .trust-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .landing-hero-copy,
+        .cycle-panel,
+        .mode-card,
+        .step-card,
+        .trust-card,
+        .landing-cta-banner {
+          padding: 20px;
+        }
+
+        .btn-enter,
+        .btn-secondary-link {
+          width: 100%;
+        }
+
+        .dashboard {
+          gap: 12px;
+        }
+
+        .dashboard-topbar {
+          padding: 14px 16px;
+          gap: 12px;
+        }
+
+        .mode-switcher {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .mode-tab {
+          min-height: 44px;
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+
+        .engine-panel {
+          padding: 14px;
+          gap: 12px;
+        }
+
+        .grid-two-col {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .card {
+          padding: 16px;
+          gap: 10px;
+        }
+
+        .display-lg {
+          font-size: 32px;
+          line-height: 38px;
+          letter-spacing: -0.75px;
+        }
+
+        .headline-lg {
+          font-size: 22px;
+          line-height: 28px;
+          letter-spacing: -0.25px;
+        }
+
+        .final-card {
+          padding: 16px;
+          gap: 12px;
+        }
+
+        .final-title {
+          font-size: 18px;
+          line-height: 24px;
+        }
+
+        .final-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .final-grid-net {
+          grid-column: span 2;
+        }
+
+        .dir-badge {
+          padding: 6px 12px;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        .dir-icon {
+          width: 14px;
+          height: 14px;
+        }
+
+        .signal-metrics {
+          gap: 12px;
+        }
+
+        .signal-metric-val {
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        .bottom-bar {
+          padding: 16px;
+        }
+
+        .bottom-meta {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+
+        .meta-label-hide-mobile {
+          display: none;
+        }
+
+        .btn-toggle {
+          min-height: 44px;
+          min-width: 104px;
+          padding: 10px 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="top" class="app-shell">
+      <header class="site-header">
+        <div class="header-inner">
+          <a href="#top" id="brand-link" class="brand-title">BTC TWAP SIGNAL</a>
+
+          <nav id="landing-nav" class="header-nav" aria-label="Overview navigation">
+            <a href="#timeframes" class="header-nav-link">Intervals</a>
+            <a href="#features" class="header-nav-link">Features</a>
+            <a href="#reliability" class="header-nav-link">Reliability</a>
+          </nav>
+
+          <div class="header-actions">
+            <button id="header-enter-btn" type="button" class="btn-header-enter">
+              Enter Terminal
+            </button>
+
+            <button id="header-back-btn" type="button" class="btn-header-back" hidden>
+              Overview
+            </button>
+
+            <div id="header-status-pill" class="status-pill" role="status" aria-live="polite" hidden>
+              <span id="connection-dot" class="status-dot is-idle" aria-hidden="true"></span>
+              <span id="connection-label">Standby</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <div id="landing-view" class="landing-page">
+          <section class="landing-hero">
+            <div class="landing-hero-copy">
+              <div class="stat-stack" style="gap: 14px;">
+                <span class="landing-kicker">BTCUSDT • 5M &amp; 15M INTERVALS • LIVE DIRECTIONAL TERMINAL</span>
+                <h1 class="landing-h1">Real-Time 5-Min &amp; 15-Min BTCUSDT Signal Monitor</h1>
+                <p class="landing-lead">
+                  A clean, distraction-free market monitor built for short-interval and medium-interval traders. Switch effortlessly between 5-minute and 15-minute BTCUSDT window benchmarks, receive clear UP and DOWN directional alerts, and verify settled outcomes in real time.
+                </p>
+              </div>
+
+              <div class="stat-stack" style="gap: 12px;">
+                <div class="landing-cta-row">
+                  <button id="enter-btn" type="button" class="btn-enter">
+                    ENTER TERMINAL
+                  </button>
+                  <a href="#timeframes" class="btn-secondary-link">Choose Interval</a>
+                </div>
+                <span class="landing-meta-note">
+                  On-demand execution: nothing tracks or connects until you enter and tap Start.
+                </span>
+              </div>
+            </div>
+
+            <aside class="cycle-panel" aria-label="Terminal workflow">
+              <div class="card-header">
+                <h2 class="card-title">TERMINAL WORKFLOW</h2>
+                <span class="label-mono label-mono--cyan">5M &amp; 15M SESSIONS</span>
+              </div>
+
+              <div class="cycle-list">
+                <div class="cycle-item">
+                  <span class="cycle-tag">01 · OPEN</span>
+                  <div class="cycle-desc">
+                    <span class="cycle-title">Window Benchmark Lock</span>
+                    <span class="cycle-sub">Establishes an objective starting reference at the open of each 5-minute or 15-minute session.</span>
+                  </div>
+                </div>
+                <div class="cycle-item">
+                  <span class="cycle-tag">02 · LIVE</span>
+                  <div class="cycle-desc">
+                    <span class="cycle-title">Continuous Price Delta</span>
+                    <span class="cycle-sub">Displays real-time BTCUSDT spot movement and percentage variance second by second.</span>
+                  </div>
+                </div>
+                <div class="cycle-item">
+                  <span class="cycle-tag">03 · ALERTS</span>
+                  <div class="cycle-desc">
+                    <span class="cycle-title">Dual Checkpoint Signals</span>
+                    <span class="cycle-sub">Triggers Signal 1 and Signal 2 during the window with locked direction and price levels.</span>
+                  </div>
+                </div>
+                <div class="cycle-item">
+                  <span class="cycle-tag cycle-tag--up">04 · RESULT</span>
+                  <div class="cycle-desc">
+                    <span class="cycle-title">Confirmed Settlement</span>
+                    <span class="cycle-sub">Publishes the final UP or DOWN outcome at expiry and transitions smoothly into the next window.</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </section>
+
+          <section id="timeframes" class="landing-section">
+            <header class="section-head">
+              <h2 class="section-title">01. Choose Your Monitoring Interval</h2>
+              <p class="section-subtitle">
+                Run either the fast 5-minute terminal or the 15-minute terminal—or switch between them anytime inside the dashboard.
+              </p>
+            </header>
+
+            <div class="mode-cards-grid">
+              <article class="mode-card">
+                <div class="stat-stack" style="gap: 12px;">
+                  <div class="mode-card-head">
+                    <span class="mode-card-tag">5M INTERVAL · FAST CYCLE</span>
+                    <span class="label-mono">IST ALIGNED</span>
+                  </div>
+                  <h3 class="step-title">5-Minute Signal Terminal</h3>
+                  <p class="step-body">
+                    Built for rapid 5-minute BTCUSDT window monitoring with live price tracking, dual checkpoint signals, and automatic window settlement every 5 minutes.
+                  </p>
+                  <ul class="mode-card-points">
+                    <li>Synchronized 5-minute IST window boundaries</li>
+                    <li>Signal 1 and Signal 2 directional checkpoints</li>
+                    <li>Automatic final UP / DOWN settlement card</li>
+                  </ul>
+                </div>
+
+                <button id="enter-5m-btn" type="button" class="btn-enter">
+                  ENTER 5-MIN TERMINAL
+                </button>
+              </article>
+
+              <article class="mode-card mode-card--15m">
+                <div class="stat-stack" style="gap: 12px;">
+                  <div class="mode-card-head">
+                    <span class="mode-card-tag mode-card-tag--cyan">15M INTERVAL · EXTENDED CYCLE</span>
+                    <span class="label-mono">IST ALIGNED</span>
+                  </div>
+                  <h3 class="step-title">15-Minute Signal Terminal</h3>
+                  <p class="step-body">
+                    Built for broader 15-minute BTCUSDT market sessions with dedicated benchmark lock, dual confirmation alerts, and end-of-window settlement.
+                  </p>
+                  <ul class="mode-card-points">
+                    <li>Synchronized 15-minute IST window boundaries</li>
+                    <li>Dedicated 15m checkpoint alert engine</li>
+                    <li>Full session control with 20-minute safety pause</li>
+                  </ul>
+                </div>
+
+                <button id="enter-15m-btn" type="button" class="btn-enter btn-enter--cyan">
+                  ENTER 15-MIN TERMINAL
+                </button>
+              </article>
+            </div>
+
+            <div class="dual-launch-bar">
+              <div class="landing-cta-text">
+                <span class="mode-card-tag">SIMULTANEOUS DUAL MODE · 5M + 15M</span>
+                <h3 class="step-title">Run Both 5-Minute &amp; 15-Minute Systems at the Same Time</h3>
+                <p class="step-body">
+                  Open both terminals side by side and start either one independently—or tap Start Both to track 5-minute and 15-minute windows live together.
+                </p>
+              </div>
+              <button id="enter-both-btn" type="button" class="btn-enter">
+                RUN BOTH (5M + 15M)
+              </button>
+            </div>
+          </section>
+
+          <section id="features" class="landing-section">
+            <header class="section-head">
+              <h2 class="section-title">02. Built for Instant Readability</h2>
+              <p class="section-subtitle">
+                Designed around a high-contrast institutional layout so directional bias, time remaining, and settled outcomes are unmistakable at a glance.
+              </p>
+            </header>
+
+            <div class="steps-grid">
+              <article class="step-card">
+                <span class="step-num">01 · PRECISION TIMING</span>
+                <h3 class="step-title">Synchronized 5m &amp; 15m Windows</h3>
+                <p class="step-body">
+                  Every session aligns automatically to standard 5-minute or 15-minute IST intervals with a live second-by-second countdown and automatic rollover.
+                </p>
+              </article>
+
+              <article class="step-card">
+                <span class="step-num">02 · LIVE TELEMETRY</span>
+                <h3 class="step-title">Uncluttered Price &amp; Benchmark View</h3>
+                <p class="step-body">
+                  Fixed-width tabular typography keeps changing prices, differences, and timestamps aligned with zero layout jitter on desktop and mobile.
+                </p>
+              </article>
+
+              <article class="step-card">
+                <span class="step-num">03 · CLEAR DIRECTION</span>
+                <h3 class="step-title">Unambiguous UP &amp; DOWN Badges</h3>
+                <p class="step-body">
+                  Every triggered alert pairs clear semantic color coding with explicit directional labels and exact trigger values.
+                </p>
+              </article>
+
+              <article class="step-card">
+                <span class="step-num">04 · FULL CONTROL</span>
+                <h3 class="step-title">Start &amp; Stop Anytime</h3>
+                <p class="step-body">
+                  Live tracking never starts automatically in the background. Tap Start inside the terminal to begin, and tap Stop whenever you want to halt.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section id="reliability" class="landing-section">
+            <header class="section-head">
+              <h2 class="section-title">03. Live Market Data &amp; Accuracy</h2>
+              <p class="section-subtitle">
+                Every price, signal, and settled result reflects real market conditions—never random simulations, static placeholders, or delayed feeds.
+              </p>
+            </header>
+
+            <div class="trust-grid">
+              <article class="trust-card">
+                <span class="trust-label">100% LIVE FEED</span>
+                <h3 class="step-title">Authentic Market Pricing</h3>
+                <p class="step-body">
+                  Values update directly from live exchange spot market data every second so every signal reflects actual market movement.
+                </p>
+              </article>
+
+              <article class="trust-card">
+                <span class="trust-label">HIGH AVAILABILITY</span>
+                <h3 class="step-title">Automatic Failover &amp; Recovery</h3>
+                <p class="step-body">
+                  Built-in multi-route redundancy and graceful retry handling keep live sessions resilient against transient network drops.
+                </p>
+              </article>
+
+              <article class="trust-card">
+                <span class="trust-label">ZERO PRE-LOAD</span>
+                <h3 class="step-title">User-Initiated Sessions</h3>
+                <p class="step-body">
+                  No tracking engines run on this overview page. Enter the terminal and tap Start when you are ready to view live signals.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section class="landing-cta-banner">
+            <div class="landing-cta-text">
+              <h2 class="section-title">Ready to Enter the Monitoring Terminal?</h2>
+              <p class="section-subtitle">
+                Open the terminal dashboard, choose 5-Minute or 15-Minute mode, and tap Start whenever you want live tracking to begin.
+              </p>
+            </div>
+
+            <button id="enter-btn-bottom" type="button" class="btn-enter">
+              ENTER TERMINAL
+            </button>
+          </section>
+
+          <footer class="landing-footer">
+            <span class="label-mono">BTC TWAP SIGNAL · BTCUSDT 5M &amp; 15M MONITOR</span>
+            <span class="label-mono">REAL-TIME MARKET TERMINAL</span>
+          </footer>
+        </div>
+
+        <div id="dashboard-view" class="dashboard" hidden>
+          <div class="dashboard-topbar">
+            <span id="mode-subtitle" class="mode-subtitle">
+              5-Minute: STANDBY · 15-Minute: STANDBY
+            </span>
+
+            <div class="mode-switcher" role="tablist" aria-label="Monitoring interval view">
+              <button
+                id="mode-tab-5m"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="mode-tab"
+              >
+                5-Minute
+              </button>
+              <button
+                id="mode-tab-15m"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="mode-tab"
+              >
+                15-Minute
+              </button>
+              <button
+                id="mode-tab-both"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="mode-tab is-active"
+              >
+                Both (5m + 15m)
+              </button>
+            </div>
+          </div>
+
+          <div id="notice-banner" class="notice-banner" role="status">
+            <span id="notice-message" class="notice-banner-text">
+              Terminal in standby. Click Start below to begin live monitoring.
+            </span>
+          </div>
+
+          <div id="error-banner" class="error-banner" role="alert" hidden>
+            <span id="error-message" class="error-banner-text">
+              Market data feed temporarily unreachable — retrying in 2s...
+            </span>
+          </div>
+
+          <div id="engines-container" class="engines-container is-dual">
+            <section id="panel-5m" class="engine-panel" aria-label="5-Minute Signal System">
+              <header class="engine-panel-header">
+                <div class="engine-panel-title-wrap">
+                  <h2 class="engine-panel-title">5-Minute System</h2>
+                  <span class="status-pill">
+                    <span id="panel-dot-5m" class="status-dot is-idle" aria-hidden="true"></span>
+                    <span id="panel-status-5m">Standby</span>
+                  </span>
+                </div>
+                <div class="engine-panel-controls">
+                  <span id="panel-session-5m" class="label-mono text-muted tabular-nums">20:00 max</span>
+                  <button id="toggle-5m" type="button" class="btn-toggle-sm btn-toggle--start">
+                    Start
+                  </button>
+                </div>
+              </header>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title">CURRENT WINDOW</h3>
+                    <span id="window-range-5m" class="label-mono tabular-nums">--:-- -- – --:-- -- IST</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Time Remaining</span>
+                      <p id="countdown-timer-5m" class="display-lg tabular-nums">--:--</p>
+                    </div>
+                    <span id="interval-label-5m" class="label-mono label-mono--upper">5m Interval</span>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">TARGET TWAP</h3>
+                    <span class="label-mono">Window Start</span>
+                  </header>
+
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">Benchmark Price</span>
+                    <p id="target-twap-5m" class="display-lg display-lg--cyan tabular-nums">--</p>
+                  </div>
+                </article>
+              </section>
+
+              <section id="final-result-card-5m" class="final-card" hidden>
+                <header class="card-header">
+                  <div class="final-header-left">
+                    <h3 class="final-title">FINAL RESULT</h3>
+                    <span id="final-result-badge-5m" class="dir-badge dir-badge--sm dir-badge--up" role="status">
+                      <span>UP</span>
+                    </span>
+                    <span id="final-window-range-5m" class="label-mono tabular-nums"></span>
+                  </div>
+                  <div class="final-header-right">
+                    <span id="next-window-countdown-5m" class="label-mono label-mono--cyan tabular-nums"></span>
+                    <button id="dismiss-final-btn-5m" type="button" class="btn-dismiss" aria-label="Dismiss 5m final result">
+                      Dismiss
+                    </button>
+                  </div>
+                </header>
+
+                <div class="final-grid">
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">Start TWAP</span>
+                    <span id="final-start-twap-5m" class="headline-md text-cyan tabular-nums">--</span>
+                  </div>
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">End TWAP</span>
+                    <span id="final-end-twap-5m" class="headline-md text-white tabular-nums">--</span>
+                  </div>
+                  <div class="stat-stack final-grid-net">
+                    <span class="label-mono label-mono--upper">Net Difference</span>
+                    <span id="final-diff-5m" class="headline-md text-up tabular-nums">--</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">LIVE PRICE</h3>
+                    <span class="label-mono label-mono--upper label-mono--cyan">BTCUSDT</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <p id="live-price-5m" class="headline-lg tabular-nums">--</p>
+                    <span id="live-price-diff-5m" class="delta-lg text-muted tabular-nums">--</span>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">LIVE TWAP</h3>
+                    <span class="label-mono">Live Average</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <p id="live-twap-5m" class="headline-lg headline-lg--cyan tabular-nums">--</p>
+                    <span id="live-twap-diff-5m" class="delta-lg text-muted tabular-nums">--</span>
+                  </div>
+                </article>
+              </section>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <div class="card-title-group">
+                      <h3 class="card-title card-title--lg">SIGNAL 1</h3>
+                      <span class="label-mono tabular-nums">(Checkpoint 1)</span>
+                    </div>
+                    <span id="signal-1-status-5m" class="status-badge status-badge--waiting" role="status">
+                      Waiting
+                    </span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Direction</span>
+                      <span id="signal-1-dir-badge-5m" class="dir-badge dir-badge--waiting" role="status">
+                        <span>--</span>
+                      </span>
+                    </div>
+
+                    <div class="signal-metrics">
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Trigger Price</span>
+                        <span id="signal-1-price-5m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Difference</span>
+                        <span id="signal-1-diff-5m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <div class="card-title-group">
+                      <h3 class="card-title card-title--lg">SIGNAL 2</h3>
+                      <span class="label-mono tabular-nums">(Checkpoint 2)</span>
+                    </div>
+                    <span id="signal-2-status-5m" class="status-badge status-badge--waiting" role="status">
+                      Waiting
+                    </span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Direction</span>
+                      <span id="signal-2-dir-badge-5m" class="dir-badge dir-badge--waiting" role="status">
+                        <span>--</span>
+                      </span>
+                    </div>
+
+                    <div class="signal-metrics">
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Trigger Price</span>
+                        <span id="signal-2-price-5m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Difference</span>
+                        <span id="signal-2-diff-5m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </section>
+            </section>
+
+            <section id="panel-15m" class="engine-panel engine-panel--15m" aria-label="15-Minute Signal System">
+              <header class="engine-panel-header">
+                <div class="engine-panel-title-wrap">
+                  <h2 class="engine-panel-title">15-Minute System</h2>
+                  <span class="status-pill">
+                    <span id="panel-dot-15m" class="status-dot is-idle" aria-hidden="true"></span>
+                    <span id="panel-status-15m">Standby</span>
+                  </span>
+                </div>
+                <div class="engine-panel-controls">
+                  <span id="panel-session-15m" class="label-mono text-muted tabular-nums">20:00 max</span>
+                  <button id="toggle-15m" type="button" class="btn-toggle-sm btn-toggle--start">
+                    Start
+                  </button>
+                </div>
+              </header>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title">CURRENT WINDOW</h3>
+                    <span id="window-range-15m" class="label-mono tabular-nums">--:-- -- – --:-- -- IST</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Time Remaining</span>
+                      <p id="countdown-timer-15m" class="display-lg tabular-nums">--:--</p>
+                    </div>
+                    <span id="interval-label-15m" class="label-mono label-mono--upper">15m Interval</span>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">TARGET TWAP</h3>
+                    <span class="label-mono">Window Start</span>
+                  </header>
+
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">Benchmark Price</span>
+                    <p id="target-twap-15m" class="display-lg display-lg--cyan tabular-nums">--</p>
+                  </div>
+                </article>
+              </section>
+
+              <section id="final-result-card-15m" class="final-card" hidden>
+                <header class="card-header">
+                  <div class="final-header-left">
+                    <h3 class="final-title">FINAL RESULT</h3>
+                    <span id="final-result-badge-15m" class="dir-badge dir-badge--sm dir-badge--up" role="status">
+                      <span>UP</span>
+                    </span>
+                    <span id="final-window-range-15m" class="label-mono tabular-nums"></span>
+                  </div>
+                  <div class="final-header-right">
+                    <span id="next-window-countdown-15m" class="label-mono label-mono--cyan tabular-nums"></span>
+                    <button id="dismiss-final-btn-15m" type="button" class="btn-dismiss" aria-label="Dismiss 15m final result">
+                      Dismiss
+                    </button>
+                  </div>
+                </header>
+
+                <div class="final-grid">
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">Start TWAP</span>
+                    <span id="final-start-twap-15m" class="headline-md text-cyan tabular-nums">--</span>
+                  </div>
+                  <div class="stat-stack">
+                    <span class="label-mono label-mono--upper">End TWAP</span>
+                    <span id="final-end-twap-15m" class="headline-md text-white tabular-nums">--</span>
+                  </div>
+                  <div class="stat-stack final-grid-net">
+                    <span class="label-mono label-mono--upper">Net Difference</span>
+                    <span id="final-diff-15m" class="headline-md text-up tabular-nums">--</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">LIVE PRICE</h3>
+                    <span class="label-mono label-mono--upper label-mono--cyan">BTCUSDT</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <p id="live-price-15m" class="headline-lg tabular-nums">--</p>
+                    <span id="live-price-diff-15m" class="delta-lg text-muted tabular-nums">--</span>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <h3 class="card-title card-title--muted">LIVE TWAP</h3>
+                    <span class="label-mono">Live Average</span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <p id="live-twap-15m" class="headline-lg headline-lg--cyan tabular-nums">--</p>
+                    <span id="live-twap-diff-15m" class="delta-lg text-muted tabular-nums">--</span>
+                  </div>
+                </article>
+              </section>
+
+              <section class="grid-two-col">
+                <article class="card">
+                  <header class="card-header">
+                    <div class="card-title-group">
+                      <h3 class="card-title card-title--lg">SIGNAL 1</h3>
+                      <span class="label-mono tabular-nums">(Checkpoint 1)</span>
+                    </div>
+                    <span id="signal-1-status-15m" class="status-badge status-badge--waiting" role="status">
+                      Waiting
+                    </span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Direction</span>
+                      <span id="signal-1-dir-badge-15m" class="dir-badge dir-badge--waiting" role="status">
+                        <span>--</span>
+                      </span>
+                    </div>
+
+                    <div class="signal-metrics">
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Trigger Price</span>
+                        <span id="signal-1-price-15m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Difference</span>
+                        <span id="signal-1-diff-15m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <header class="card-header">
+                    <div class="card-title-group">
+                      <h3 class="card-title card-title--lg">SIGNAL 2</h3>
+                      <span class="label-mono tabular-nums">(Checkpoint 2)</span>
+                    </div>
+                    <span id="signal-2-status-15m" class="status-badge status-badge--waiting" role="status">
+                      Waiting
+                    </span>
+                  </header>
+
+                  <div class="card-body-split">
+                    <div class="stat-stack">
+                      <span class="label-mono label-mono--upper">Direction</span>
+                      <span id="signal-2-dir-badge-15m" class="dir-badge dir-badge--waiting" role="status">
+                        <span>--</span>
+                      </span>
+                    </div>
+
+                    <div class="signal-metrics">
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Trigger Price</span>
+                        <span id="signal-2-price-15m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                      <div class="stat-stack">
+                        <span class="label-mono label-mono--upper">Difference</span>
+                        <span id="signal-2-diff-15m" class="signal-metric-val text-muted tabular-nums">--</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </section>
+            </section>
+          </div>
+        </div>
+
+        <footer id="bottom-status-bar" class="bottom-bar" hidden>
+          <div class="bottom-meta">
+            <div class="meta-pair">
+              <span class="label-mono label-mono--upper meta-label-hide-mobile">Last Update:</span>
+              <span id="last-update" class="label-mono text-white tabular-nums">--:--:-- -- IST</span>
+            </div>
+            <div class="meta-pair">
+              <span class="label-mono label-mono--upper meta-label-hide-mobile">Feed:</span>
+              <span id="api-status" class="label-mono label-mono--cyan">Standby</span>
+            </div>
+            <div class="meta-pair">
+              <span class="label-mono label-mono--upper meta-label-hide-mobile">Session:</span>
+              <span id="session-timer" class="label-mono text-muted tabular-nums">20:00 max</span>
+            </div>
+          </div>
+
+          <button id="toggle-btn" type="button" class="btn-toggle btn-toggle--start">
+            Start
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/client.ts"></script>
+  </body>
+</html>

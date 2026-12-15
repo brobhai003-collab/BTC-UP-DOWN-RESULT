@@ -1,0 +1,6 @@
+{
+  "name": "BTC TWAP Signal",
+  "description": "Real-time BTCUSDT 5-minute and 15-minute directional monitoring and automated signal terminal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
